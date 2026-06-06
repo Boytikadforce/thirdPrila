@@ -1,0 +1,41 @@
+[
+  { "id": "BRA", "name": "Brazil",        "rating": 2130, "group": "A", "flag": "🇧🇷" },
+  { "id": "SUI", "name": "Switzerland",   "rating": 1890, "group": "A", "flag": "🇨🇭" },
+  { "id": "SRB", "name": "Serbia",        "rating": 1800, "group": "A", "flag": "🇷🇸" },
+  { "id": "CMR", "name": "Cameroon",      "rating": 1720, "group": "A", "flag": "🇨🇲" },
+
+  { "id": "FRA", "name": "France",        "rating": 2110, "group": "B", "flag": "🇫🇷" },
+  { "id": "DEN", "name": "Denmark",       "rating": 1900, "group": "B", "flag": "🇩🇰" },
+  { "id": "AUS", "name": "Australia",     "rating": 1750, "group": "B", "flag": "🇦🇺" },
+  { "id": "TUN", "name": "Tunisia",       "rating": 1710, "group": "B", "flag": "🇹🇳" },
+
+  { "id": "ARG", "name": "Argentina",     "rating": 2140, "group": "C", "flag": "🇦🇷" },
+  { "id": "MEX", "name": "Mexico",        "rating": 1850, "group": "C", "flag": "🇲🇽" },
+  { "id": "POL", "name": "Poland",        "rating": 1810, "group": "C", "flag": "🇵🇱" },
+  { "id": "KSA", "name": "Saudi Arabia",  "rating": 1690, "group": "C", "flag": "🇸🇦" },
+
+  { "id": "ENG", "name": "England",       "rating": 2060, "group": "D", "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
+  { "id": "USA", "name": "United States", "rating": 1840, "group": "D", "flag": "🇺🇸" },
+  { "id": "IRN", "name": "Iran",          "rating": 1760, "group": "D", "flag": "🇮🇷" },
+  { "id": "WAL", "name": "Wales",         "rating": 1740, "group": "D", "flag": "🏴󠁧󠁢󠁷󠁬󠁳󠁿" },
+
+  { "id": "ESP", "name": "Spain",         "rating": 2080, "group": "E", "flag": "🇪🇸" },
+  { "id": "GER", "name": "Germany",       "rating": 2040, "group": "E", "flag": "🇩🇪" },
+  { "id": "JPN", "name": "Japan",         "rating": 1830, "group": "E", "flag": "🇯🇵" },
+  { "id": "CRC", "name": "Costa Rica",    "rating": 1700, "group": "E", "flag": "🇨🇷" },
+
+  { "id": "BEL", "name": "Belgium",       "rating": 2050, "group": "F", "flag": "🇧🇪" },
+  { "id": "CRO", "name": "Croatia",       "rating": 1970, "group": "F", "flag": "🇭🇷" },
+  { "id": "MAR", "name": "Morocco",       "rating": 1870, "group": "F", "flag": "🇲🇦" },
+  { "id": "CAN", "name": "Canada",        "rating": 1770, "group": "F", "flag": "🇨🇦" },
+
+  { "id": "POR", "name": "Portugal",      "rating": 2070, "group": "G", "flag": "🇵🇹" },
+  { "id": "URU", "name": "Uruguay",       "rating": 1930, "group": "G", "flag": "🇺🇾" },
+  { "id": "KOR", "name": "South Korea",   "rating": 1790, "group": "G", "flag": "🇰🇷" },
+  { "id": "GHA", "name": "Ghana",         "rating": 1680, "group": "G", "flag": "🇬🇭" },
+
+  { "id": "NED", "name": "Netherlands",   "rating": 2030, "group": "H", "flag": "🇳🇱" },
+  { "id": "SEN", "name": "Senegal",       "rating": 1880, "group": "H", "flag": "🇸🇳" },
+  { "id": "ECU", "name": "Ecuador",       "rating": 1780, "group": "H", "flag": "🇪🇨" },
+  { "id": "QAT", "name": "Qatar",         "rating": 1650, "group": "H", "flag": "🇶🇦" }
+]

@@ -1,0 +1,140 @@
+workflows:
+  ios-horrorscope:
+    name: Horrorscope iOS
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    integrations:
+      # Имя интеграции из Codemagic Team Settings -> Integrations -> App Store Connect.
+      # Должно совпадать символ в символ с именем ключа в Codemagic UI.
+      # Создай в Codemagic новую интеграцию App Store Connect с этим именем
+      # и API-ключом своей команды (Key ID/Issuer ID/p8 от josephjohnson).
+      app_store_connect: Cosmiq
+
+    environment:
+      groups:
+        # Создай в Codemagic (настройки приложения -> Environment variables)
+        # группу с этим именем и положи туда СЕКРЕТНУЮ переменную
+        # CERTIFICATE_PRIVATE_KEY со значением PEM-приватного ключа.
+        # Ключ генерируется ОДИН раз и больше не меняется.
+        - appstore_credentials
+      vars:
+        BUNDLE_ID: "com.josephjohnson.cosmiq"
+        # ВНИМАНИЕ: папка проекта называется "фы" (кириллица).
+        # Кириллические пути на CI часто ломаются. Если решишь переименовать
+        # папку в ASCII (рекомендуется), поменяй здесь и ниже все "фы/..." на новое имя.
+        XCODE_PROJECT: "фы/horrorscope.xcodeproj"
+        XCODE_SCHEME: "horrorscope"
+        # Numeric Apple ID приложения из App Store Connect -> App Information -> Apple ID.
+        APP_STORE_APPLE_ID: 6773767660
+        # Путь к entitlements относительно корня репозитория.
+        ENTITLEMENTS_PATH: "фы/horrorscope/horrorscope.entitlements"
+        # Marketing-версия (CFBundleShortVersionString). Поднимай вручную перед мажорными релизами.
+        MARKETING_VERSION: "1.0"
+      xcode: latest
+
+    scripts:
+      - name: Initialize keychain
+        script: |
+          keychain initialize
+
+      - name: Fetch certificate and provisioning profiles
+        script: |
+          # Приватный ключ НЕ генерируется на каждой сборке.
+          # Раньше здесь был ssh-keygen, который делал новый ключ каждый раз —
+          # из-за этого Codemagic не мог переиспользовать distribution-сертификат
+          # и упирался в лимит сертификатов Apple (ошибка 409).
+          #
+          # Теперь ключ один раз создаётся вручную и хранится в Codemagic как
+          # секретная переменная CERTIFICATE_PRIVATE_KEY (группа appstore_credentials).
+          # Значение хранится в base64 (иначе newlines PEM теряются при вставке
+          # в текстовое поле Codemagic UI и парсер ругается на "не валидный" ключ).
+          # Декодируем в файл и передаём через @file:.
+          #
+          # fetch-signing-files находит сертификат, выпущенный под этот ключ,
+          # и переиспользует его. Флаг --create нужен только для самого первого
+          # запуска (когда сертификата под этот ключ ещё нет); дальше он
+          # просто скачивает существующий.
+          #
+          # ВАЖНО: у App ID com.josephjohnson.cosmiq в Apple Developer Portal
+          # должна быть включена capability "Push Notifications", иначе
+          # сгенерированный профиль не получит entitlement aps-environment.
+          echo "$CERTIFICATE_PRIVATE_KEY" | base64 --decode > /tmp/cosmiq_certificate_key.pem
+          chmod 600 /tmp/cosmiq_certificate_key.pem
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --certificate-key=@file:/tmp/cosmiq_certificate_key.pem \
+            --create
+
+      - name: Add certificates to keychain
+        script: |
+          keychain add-certificates
+
+      - name: Apply provisioning profiles to Xcode project
+        script: |
+          # Заходим в папку, где лежит .xcodeproj
+          cd "$CM_BUILD_DIR/фы"
+          xcode-project use-profiles
+
+      - name: Force production APNs environment for release build
+        script: |
+          #!/bin/sh
+          # В horrorscope.entitlements хранится aps-environment=development (для локальной отладки).
+          # Дистрибутивная сборка (TestFlight/App Store) ходит в APNs production.
+          # Без этого переключения пуши на TestFlight/проде работать не будут.
+          plutil -replace aps-environment -string production "$CM_BUILD_DIR/$ENTITLEMENTS_PATH"
+          echo "aps-environment после правки:"
+          plutil -p "$CM_BUILD_DIR/$ENTITLEMENTS_PATH"
+
+      - name: Resolve next build number
+        script: |
+          #!/bin/sh
+          # Берём последний build number из App Store Connect по numeric Apple ID
+          # и увеличиваем на 1. Если бинарь ещё не загружали — стартуем с 1.
+          LATEST_BUILD_NUMBER=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          NEW_BUILD_NUMBER=$(($LATEST_BUILD_NUMBER + 1))
+          echo "Следующий build number: $NEW_BUILD_NUMBER"
+          echo "NEW_BUILD_NUMBER=$NEW_BUILD_NUMBER" >> $CM_ENV
+
+      - name: Build ipa for distribution
+        script: |
+          cd "$CM_BUILD_DIR"
+          # Версии передаём как build-настройки xcodebuild, а не через agvtool:
+          # в проекте horrorscope не задан VERSIONING_SYSTEM=apple-generic, поэтому
+          # agvtool не обновляет CURRENT_PROJECT_VERSION надёжно.
+          # GENERATE_INFOPLIST_FILE=YES берёт CFBundleVersion из CURRENT_PROJECT_VERSION
+          # и CFBundleShortVersionString из MARKETING_VERSION.
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME" \
+            --archive-xcargs "COMPILER_INDEX_STORE_ENABLE=NO CURRENT_PROJECT_VERSION=$NEW_BUILD_NUMBER MARKETING_VERSION=$MARKETING_VERSION"
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.app
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        # Билд уходит в TestFlight (нужно для обработки бинаря Apple).
+        submit_to_testflight: true
+        # Билд автоматически уйдёт на ревью в App Store.
+        #
+        # ВАЖНО для самого первого релиза: чтобы submit прошёл, в App Store Connect
+        # уже должны быть заполнены метаданные приложения — описание, скриншоты,
+        # возрастной рейтинг, политика конфиденциальности, а также export compliance.
+        # Если что-то не заполнено, шаг submit упадёт (сама сборка при этом успешна,
+        # билд останется в TestFlight). Тогда либо дозаполни метаданные,
+        # либо временно поставь submit_to_app_store: false.
+        submit_to_app_store: true
+        # MANUAL — после одобрения ревью ты вручную нажимаешь "Release".
+        # Поменяй на AFTER_APPROVAL, если хочешь авто-публикацию сразу после одобрения.
+        release_type: MANUAL
+        # Отменяет предыдущую незавершённую заявку, чтобы повторные сборки не конфликтовали.
+        cancel_previous_submissions: true
+        # Билд уйдёт всем внутренним тестерам TestFlight.
+        # Если нужны конкретные группы — раскомментируй и впиши имена.
+        # beta_groups:
+        #   - "Internal testers"
