@@ -11,6 +11,7 @@ struct RevealView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: Theme.Space.md) {
+                        frontPageCard
                         if vm.revealedGroups > 0 {
                             groupsSection
                         }
@@ -39,12 +40,11 @@ struct RevealView: View {
     private var scoreTicker: some View {
         HStack {
             Label(String(localized: "Your points"), systemImage: "sportscourt")
-                .font(.system(size: 13, weight: .bold, design: .serif))
+                .textStyle(.sectionLabel)
                 .foregroundStyle(Theme.inkMuted)
             Spacer()
             Text("\(vm.runningScore)")
-                .font(.system(size: 26, weight: .black, design: .rounded))
-                .monospacedDigit()
+                .textStyle(.scoreL)
                 .foregroundStyle(Theme.accent)
                 .contentTransition(.numericText())
                 .animation(.spring(response: 0.3, dampingFraction: 0.8), value: vm.runningScore)
@@ -53,6 +53,33 @@ struct RevealView: View {
         .padding(.vertical, Theme.Space.sm)
         .background(Theme.paperRaised)
         .overlay(Rectangle().fill(Theme.ink.opacity(0.15)).frame(height: 1), alignment: .bottom)
+    }
+
+    // MARK: Front page
+
+    private var frontPageCard: some View {
+        VStack(alignment: .leading, spacing: Theme.Space.sm) {
+            Label(String(localized: "THE FRONT PAGE"), systemImage: "newspaper.fill")
+                .textStyle(.sectionLabel)
+                .foregroundStyle(Theme.accent)
+            if let preview = vm.bracketPreview {
+                Text(preview)
+                    .textStyle(.callout)
+                    .italic()
+                    .foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                HStack(spacing: Theme.Space.sm) {
+                    ProgressView().tint(Theme.accent).scaleEffect(0.8)
+                    Text("Reading your bracket…")
+                        .textStyle(.caption)
+                        .foregroundStyle(Theme.inkMuted)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Theme.Space.md)
+        .newsCard()
     }
 
     // MARK: Groups
@@ -79,23 +106,23 @@ struct RevealView: View {
         return VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(String(localized: "GROUP \(group)"))
-                    .font(.system(size: 11, weight: .black, design: .serif))
-                    .tracking(1.5)
+                    .textStyle(.kicker)
                     .foregroundStyle(Theme.accent)
                 Spacer()
                 Text("+\(points)")
-                    .font(.system(size: 12, weight: .black, design: .rounded))
+                    .textStyle(.badge)
                     .foregroundStyle(points > 0 ? Theme.accent : Theme.inkMuted)
             }
             ForEach(Array(standings.enumerated()), id: \.element.id) { index, standing in
                 HStack(spacing: 4) {
                     Text(vm.bank.flag(standing.team)).font(.system(size: 13))
                     Text(standing.team)
-                        .font(.system(size: 12, weight: index < 2 ? .bold : .regular, design: .monospaced))
+                        .textStyle(.mono)
+                        .fontWeight(index < 2 ? .bold : .regular)
                         .foregroundStyle(index < 2 ? Theme.ink : Theme.inkMuted)
                     Spacer()
                     Text("\(standing.points)")
-                        .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                        .textStyle(.mono)
                         .foregroundStyle(Theme.inkMuted)
                     pickMark(team: standing.team, index: index, picks: picks)
                 }
@@ -110,12 +137,12 @@ struct RevealView: View {
         if index < 2 {
             // Qualified: did the player call it?
             Image(systemName: picks.contains(team) ? "checkmark.circle.fill" : "xmark.circle")
-                .font(.system(size: 11, weight: .bold))
+                .font(.system(size: Theme.Icon.sm, weight: .bold))
                 .foregroundStyle(picks.contains(team) ? Theme.accent : Theme.error.opacity(0.7))
         } else if picks.contains(team) {
             // Player picked them but they crashed out.
             Image(systemName: "xmark.circle")
-                .font(.system(size: 11, weight: .bold))
+                .font(.system(size: Theme.Icon.sm, weight: .bold))
                 .foregroundStyle(Theme.error.opacity(0.7))
         }
     }
@@ -143,12 +170,11 @@ struct RevealView: View {
         return VStack(alignment: .leading, spacing: Theme.Space.sm) {
             HStack {
                 Text(match.round.displayName.uppercased())
-                    .font(.system(size: 11, weight: .black, design: .serif))
-                    .tracking(1.5)
+                    .textStyle(.kicker)
                     .foregroundStyle(Theme.inkMuted)
                 if upset {
                     Text("UPSET")
-                        .font(.system(size: 10, weight: .black, design: .rounded))
+                        .textStyle(.badgeMicro)
                         .foregroundStyle(.white)
                         .padding(.horizontal, 6).padding(.vertical, 2)
                         .background(Theme.error)
@@ -157,7 +183,7 @@ struct RevealView: View {
                 Spacer()
                 if gained > 0 {
                     Text("+\(gained)")
-                        .font(.system(size: 14, weight: .black, design: .rounded))
+                        .textStyle(.numberS)
                         .foregroundStyle(Theme.accent)
                 }
             }
@@ -165,7 +191,7 @@ struct RevealView: View {
             HStack(spacing: Theme.Space.sm) {
                 teamLine(match.teamA, score: match.scoreA, isWinner: match.winner == match.teamA)
                 Text("–")
-                    .font(.system(size: 18, weight: .black, design: .rounded))
+                    .textStyle(.scoreS)
                     .foregroundStyle(Theme.inkMuted)
                 teamLine(match.teamB, score: match.scoreB, isWinner: match.winner == match.teamB, trailing: true)
             }
@@ -173,7 +199,7 @@ struct RevealView: View {
             if match.wentToPens, let pa = match.pensA, let pb = match.pensB {
                 Label(String(localized: "Penalties: \(pa)–\(pb), \(vm.bank.name(match.winner)) advance"),
                       systemImage: "soccerball")
-                    .font(Theme.body(13))
+                    .textStyle(.caption)
                     .foregroundStyle(Theme.ink)
             }
 
@@ -190,19 +216,20 @@ struct RevealView: View {
     private func teamLine(_ team: TeamID, score: Int, isWinner: Bool, trailing: Bool = false) -> some View {
         HStack(spacing: 6) {
             if trailing {
-                Text("\(score)").font(.system(size: 22, weight: .black, design: .rounded))
+                Text("\(score)").textStyle(.scoreM)
                     .foregroundStyle(isWinner ? Theme.accent : Theme.inkMuted)
             }
             VStack(alignment: trailing ? .trailing : .leading, spacing: 0) {
                 Text(vm.bank.flag(team)).font(.system(size: 20))
                 Text(vm.bank.name(team))
-                    .font(.system(size: 12, weight: isWinner ? .bold : .regular, design: .serif))
+                    .textStyle(.caption)
+                    .fontWeight(isWinner ? .bold : .regular)
                     .foregroundStyle(isWinner ? Theme.ink : Theme.inkMuted)
                     .lineLimit(1)
             }
             if !trailing {
                 Spacer(minLength: 0)
-                Text("\(score)").font(.system(size: 22, weight: .black, design: .rounded))
+                Text("\(score)").textStyle(.scoreM)
                     .foregroundStyle(isWinner ? Theme.accent : Theme.inkMuted)
             }
         }
@@ -215,11 +242,11 @@ struct RevealView: View {
             HStack(spacing: 6) {
                 ProgressView().tint(Theme.accent).scaleEffect(0.8)
                 Text("The pundit grabs the mic…")
-                    .font(Theme.body(13)).foregroundStyle(Theme.inkMuted)
+                    .textStyle(.caption).foregroundStyle(Theme.inkMuted)
             }
         } else if let line = vm.punditLines[match.slotID] {
             Text(line)
-                .font(Theme.body(14))
+                .textStyle(.callout)
                 .italic()
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -230,8 +257,7 @@ struct RevealView: View {
 
     private func sectionHeader(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 13, weight: .black, design: .serif))
-            .tracking(2)
+            .textStyle(.kicker)
             .foregroundStyle(Theme.accent)
     }
 

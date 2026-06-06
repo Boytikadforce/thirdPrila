@@ -36,17 +36,16 @@ struct HomeView: View {
     private var masthead: some View {
         VStack(spacing: Theme.Space.xs) {
             Text("THE BRACKET TIMES")
-                .font(.system(size: 12, weight: .bold, design: .serif))
-                .tracking(2)
+                .textStyle(.overline)
                 .foregroundStyle(Theme.inkMuted)
             Rectangle().fill(Theme.ink).frame(height: 2)
                 .padding(.horizontal, Theme.Space.xl)
             Text("Soccer\nPredictor")
-                .font(Theme.masthead(40))
+                .textStyle(.masthead)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.ink)
             Text(TeamBank.todayDateString())
-                .font(Theme.body(15))
+                .textStyle(.callout)
                 .foregroundStyle(Theme.inkMuted)
         }
         .padding(.top, Theme.Space.md)
@@ -56,19 +55,19 @@ struct HomeView: View {
         VStack(spacing: Theme.Space.md) {
             HStack {
                 Text("Daily Challenge")
-                    .font(Theme.headline(20))
+                    .textStyle(.headline)
                     .foregroundStyle(Theme.ink)
                 Spacer()
                 if let record = store.todayRecord {
                     Label("\(record.breakdown.total) pts", systemImage: "checkmark.seal.fill")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .textStyle(.labelNum)
                         .foregroundStyle(Theme.accent)
                 }
             }
             HStack(spacing: Theme.Space.sm) {
                 Image(systemName: "calendar").foregroundStyle(Theme.inkMuted)
                 Text("Same tournament for everyone today. One shot — compare scores.")
-                    .font(Theme.body(14))
+                    .textStyle(.callout)
                     .foregroundStyle(Theme.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
@@ -79,7 +78,7 @@ struct HomeView: View {
                     Text("Review today's run").secondaryButton()
                 }
                 Text("New tournament at midnight UTC.")
-                    .font(Theme.body(12))
+                    .textStyle(.caption)
                     .foregroundStyle(Theme.inkMuted)
             } else {
                 Button { showDaily = true } label: {
@@ -96,19 +95,19 @@ struct HomeView: View {
         VStack(spacing: Theme.Space.md) {
             HStack {
                 Text("Free Play")
-                    .font(Theme.headline(20))
+                    .textStyle(.headline)
                     .foregroundStyle(Theme.ink)
                 Spacer()
                 if let last = store.lastFreeRecord {
                     Text("Last: \(last.breakdown.total) pts")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .textStyle(.labelNum)
                         .foregroundStyle(Theme.inkMuted)
                 }
             }
             HStack(spacing: Theme.Space.sm) {
                 Image(systemName: "dice").foregroundStyle(Theme.inkMuted)
                 Text("A fresh random tournament. Practice your reads, chase your best.")
-                    .font(Theme.body(14))
+                    .textStyle(.callout)
                     .foregroundStyle(Theme.inkMuted)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
@@ -134,8 +133,8 @@ struct HomeView: View {
         HStack(spacing: Theme.Space.sm) {
             Image(systemName: icon).foregroundStyle(Theme.accent)
             VStack(alignment: .leading, spacing: 0) {
-                Text(value).font(Theme.headline(20)).foregroundStyle(Theme.ink)
-                Text(label).font(Theme.body(12)).foregroundStyle(Theme.inkMuted)
+                Text(value).textStyle(.headline).foregroundStyle(Theme.ink)
+                Text(label).textStyle(.caption).foregroundStyle(Theme.inkMuted)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

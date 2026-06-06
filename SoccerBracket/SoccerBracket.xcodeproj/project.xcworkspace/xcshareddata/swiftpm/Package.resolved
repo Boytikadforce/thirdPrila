@@ -1,0 +1,33 @@
+{
+  "originHash" : "4cee658a243a68a9ed0b087ed3857a787b120b2fc8aa22415baea17aa01251ff",
+  "pins" : [
+    {
+      "identity" : "adaptysdk-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/adaptyteam/AdaptySDK-iOS",
+      "state" : {
+        "revision" : "97e8ac189d5a80011e0a5f3b4472c8cc64d6495c",
+        "version" : "3.17.2"
+      }
+    },
+    {
+      "identity" : "appsflyerframework",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/AppsFlyerSDK/AppsFlyerFramework",
+      "state" : {
+        "revision" : "d72189b737f88108f87f0ad95fa7551dc241d320",
+        "version" : "7.0.0"
+      }
+    },
+    {
+      "identity" : "onesignal-xcframework",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/OneSignal/OneSignal-XCFramework",
+      "state" : {
+        "revision" : "06f8c1dca77149cc77a4c16b1c400895ec81591c",
+        "version" : "5.5.2"
+      }
+    }
+  ],
+  "version" : 3
+}

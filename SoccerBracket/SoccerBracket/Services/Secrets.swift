@@ -3,8 +3,8 @@
 import Foundation
 
 enum Secrets {
-    static let workerBaseURL = "https://soccer-bracket-proxy.YOUR_SUBDOMAIN.workers.dev"
-    static let workerClientSecret = "YOUR_SECRET_HERE"
+    static let workerBaseURL = "https://winter-resonance-bac4.harley-6.workers.dev"
+    static let workerClientSecret = "sadhiaushduhasuhsiadufhiydfiwar7ry2dfkjadsfuhy37y42yruwhsfuhs"
 }
 
 /// Picks the live Groq client when secrets are configured, else the offline stub.

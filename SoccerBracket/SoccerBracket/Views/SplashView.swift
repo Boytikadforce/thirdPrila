@@ -18,8 +18,7 @@ struct SplashView: View {
                 Spacer()
 
                 Text("THE BRACKET TIMES")
-                    .font(.system(size: 13, weight: .bold, design: .serif))
-                    .tracking(3)
+                    .textStyle(.overline)
                     .foregroundStyle(Theme.inkMuted)
                     .opacity(titleIn ? 1 : 0)
 
@@ -37,7 +36,7 @@ struct SplashView: View {
                 }
 
                 Text("Soccer Predictor")
-                    .font(Theme.masthead(26))
+                    .textStyle(.title2)
                     .foregroundStyle(Theme.ink)
                     .opacity(titleIn ? 1 : 0)
                     .offset(y: titleIn ? 0 : 8)
@@ -67,7 +66,7 @@ struct SplashView: View {
             RoundedRectangle(cornerRadius: Theme.Radius.cell)
                 .stroke(Theme.ink.opacity(0.85), lineWidth: 1.5)
             Text(String(ch))
-                .font(Theme.cellLetter(26))
+                .textStyle(.cell)
                 .foregroundStyle(Theme.ink)
                 .opacity(revealed ? 1 : 0)
                 .scaleEffect(revealed ? 1 : 0.4)

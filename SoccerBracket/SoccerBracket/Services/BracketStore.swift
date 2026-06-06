@@ -15,6 +15,10 @@ final class BracketStore: ObservableObject {
     @Published private(set) var todayRecord: GameRecord?
     /// The most recent Free Play run.
     @Published private(set) var lastFreeRecord: GameRecord?
+    /// Recent finished runs, newest first (capped for storage).
+    @Published private(set) var history: [GameRecord] = []
+
+    private static let historyLimit = 50
 
     private let defaults: UserDefaults
 
@@ -28,6 +32,7 @@ final class BracketStore: ObservableObject {
         static let lastDailyDay = "sb.lastDailyDay"
         static let dailyRecord = "sb.dailyRecord"      // JSON of GameRecord
         static let freeRecord = "sb.freeRecord"
+        static let history = "sb.history"              // JSON of [GameRecord]
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -40,6 +45,13 @@ final class BracketStore: ObservableObject {
         self.unlockedAchievements = Set(defaults.stringArray(forKey: Key.achievements) ?? [])
         self.todayRecord = Self.loadRecord(defaults, key: Key.dailyRecord, dayKey: TeamBank.daysSinceEpoch())
         self.lastFreeRecord = Self.loadRecord(defaults, key: Key.freeRecord, dayKey: nil)
+        self.history = Self.loadHistory(defaults)
+    }
+
+    private static func loadHistory(_ defaults: UserDefaults) -> [GameRecord] {
+        guard let data = defaults.data(forKey: Key.history),
+              let runs = try? JSONDecoder().decode([GameRecord].self, from: data) else { return [] }
+        return runs
     }
 
     private static func loadRecord(_ defaults: UserDefaults, key: String, dayKey: Int?) -> GameRecord? {
@@ -69,9 +81,26 @@ final class BracketStore: ObservableObject {
             persistRecord(record, key: Key.freeRecord)
         }
 
+        history.insert(record, at: 0)
+        if history.count > Self.historyLimit {
+            history.removeLast(history.count - Self.historyLimit)
+        }
+        persistHistory()
+
         let newly = evaluateAchievements(record)
         persist()
         return newly
+    }
+
+    /// Progress toward a locked achievement, when it maps to a stored metric.
+    /// Returns (current, target); nil for one-shot achievements with no scale.
+    func progress(for id: String) -> (current: Int, target: Int)? {
+        switch id {
+        case "century":    return (min(bestScore, 100), 100)
+        case "hot_streak": return (min(max(currentStreak, 0), 5), 5)
+        case "upset_king": return (min(history.map(\.breakdown.upsetsHit).max() ?? 0, 3), 3)
+        default:           return nil
+        }
     }
 
     private func updateStreak() {
@@ -139,10 +168,18 @@ final class BracketStore: ObservableObject {
         unlockedAchievements = []
         todayRecord = nil
         lastFreeRecord = nil
+        history = []
         defaults.removeObject(forKey: Key.lastDailyDay)
         defaults.removeObject(forKey: Key.dailyRecord)
         defaults.removeObject(forKey: Key.freeRecord)
+        defaults.removeObject(forKey: Key.history)
         persist()
+    }
+
+    private func persistHistory() {
+        if let data = try? JSONEncoder().encode(history) {
+            defaults.set(data, forKey: Key.history)
+        }
     }
 
     private func persist() {

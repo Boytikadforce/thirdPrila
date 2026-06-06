@@ -36,6 +36,23 @@ final class TeamBank {
     func name(_ id: TeamID) -> String { byID[id]?.name ?? id }
     func flag(_ id: TeamID) -> String { byID[id]?.flag ?? "🏳️" }
     func flagName(_ id: TeamID) -> String { "\(flag(id)) \(name(id))" }
+    func rating(_ id: TeamID) -> Int { byID[id]?.rating ?? 0 }
+
+    /// Min/max rating across the bank, for normalising strength hints.
+    private lazy var ratingRange: (lo: Int, hi: Int) = {
+        let r = teams.map(\.rating)
+        return (r.min() ?? 1700, r.max() ?? 2150)
+    }()
+
+    /// Team strength on a 1...5 scale, derived from its rating's position in
+    /// the bank. A decision hint only — the simulation still uses raw ratings.
+    func strength(_ id: TeamID) -> Int {
+        guard let rating = byID[id]?.rating else { return 0 }
+        let (lo, hi) = ratingRange
+        guard hi > lo else { return 3 }
+        let t = Double(rating - lo) / Double(hi - lo)   // 0...1
+        return min(5, max(1, Int((t * 4).rounded()) + 1))
+    }
 
     // MARK: Daily seed
 

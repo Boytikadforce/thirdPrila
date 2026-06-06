@@ -15,6 +15,7 @@ struct GameResultView: View {
                 header
                 statRow
                 championCard
+                editorVerdictCard
                 breakdownCard
                 if !vm.newlyUnlocked.isEmpty { newAchievements }
                 buttons
@@ -24,21 +25,23 @@ struct GameResultView: View {
         .sheet(isPresented: $showShare) {
             ShareSheet(items: shareItems)
         }
-        .onAppear { vm.fetchChampionStory() }
+        .onAppear {
+            vm.fetchChampionStory()
+            vm.fetchEditorVerdict()
+        }
     }
 
     private var header: some View {
         VStack(spacing: Theme.Space.xs) {
             Text("🏆").font(.system(size: 56))
             Text("Full Time!")
-                .font(Theme.masthead(34))
+                .textStyle(.title)
                 .foregroundStyle(Theme.ink)
             Text("\(vm.breakdown?.total ?? 0)")
-                .font(.system(size: 56, weight: .black, design: .rounded))
-                .monospacedDigit()
+                .textStyle(.scoreXL)
                 .foregroundStyle(Theme.accent)
             Text("points")
-                .font(Theme.body(15))
+                .textStyle(.callout)
                 .foregroundStyle(Theme.inkMuted)
         }
     }
@@ -60,9 +63,9 @@ struct GameResultView: View {
     private func stat(value: String, label: String, good: Bool) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(Theme.headline(26))
+                .textStyle(.title2)
                 .foregroundStyle(good ? Theme.accent : Theme.error)
-            Text(label).font(Theme.body(13)).foregroundStyle(Theme.inkMuted)
+            Text(label).textStyle(.caption).foregroundStyle(Theme.inkMuted)
         }
         .frame(maxWidth: .infinity)
     }
@@ -72,23 +75,49 @@ struct GameResultView: View {
     private var championCard: some View {
         VStack(alignment: .leading, spacing: Theme.Space.sm) {
             Label("The Champion's Run", systemImage: "mic.fill")
-                .font(.system(size: 13, weight: .bold, design: .serif))
+                .textStyle(.sectionLabel)
                 .foregroundStyle(Theme.accent)
             if let result = vm.result {
                 Text("\(vm.bank.flag(result.champion)) \(vm.bank.name(result.champion)) win the tournament")
-                    .font(Theme.headline(17))
+                    .textStyle(.subhead)
                     .foregroundStyle(Theme.ink)
             }
             if let story = vm.championStory {
                 Text(story)
-                    .font(Theme.body(15))
+                    .textStyle(.callout)
                     .foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 HStack(spacing: 8) {
                     ProgressView().tint(Theme.accent)
                     Text("Reviewing the tapes…")
-                        .font(Theme.body(14)).foregroundStyle(Theme.inkMuted)
+                        .textStyle(.callout).foregroundStyle(Theme.inkMuted)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Theme.Space.lg)
+        .newsCard()
+    }
+
+    // MARK: Editor's verdict
+
+    private var editorVerdictCard: some View {
+        VStack(alignment: .leading, spacing: Theme.Space.sm) {
+            Label("Editor's verdict", systemImage: "pencil.and.outline")
+                .textStyle(.sectionLabel)
+                .foregroundStyle(Theme.accent)
+            if let verdict = vm.editorVerdict {
+                Text(verdict)
+                    .textStyle(.body)
+                    .foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                HStack(spacing: Theme.Space.sm) {
+                    ProgressView().tint(Theme.accent)
+                    Text("Filing the report…")
+                        .textStyle(.callout)
+                        .foregroundStyle(Theme.inkMuted)
                 }
             }
         }
@@ -102,7 +131,7 @@ struct GameResultView: View {
     private var breakdownCard: some View {
         VStack(alignment: .leading, spacing: Theme.Space.sm) {
             Label("Round by round", systemImage: "list.number")
-                .font(.system(size: 13, weight: .bold, design: .serif))
+                .textStyle(.sectionLabel)
                 .foregroundStyle(Theme.accent)
             breakdownRow(String(localized: "Groups"),
                          detail: String(localized: "qualifiers & exact spots"),
@@ -125,13 +154,12 @@ struct GameResultView: View {
     private func breakdownRow(_ title: String, detail: String, points: Int) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 0) {
-                Text(title).font(Theme.body(15)).foregroundStyle(Theme.ink)
-                Text(detail).font(Theme.body(12)).foregroundStyle(Theme.inkMuted)
+                Text(title).textStyle(.callout).foregroundStyle(Theme.ink)
+                Text(detail).textStyle(.caption).foregroundStyle(Theme.inkMuted)
             }
             Spacer()
             Text("+\(points)")
-                .font(.system(size: 16, weight: .black, design: .rounded))
-                .monospacedDigit()
+                .textStyle(.number)
                 .foregroundStyle(points > 0 ? Theme.accent : Theme.inkMuted)
         }
     }
@@ -141,14 +169,14 @@ struct GameResultView: View {
     private var newAchievements: some View {
         VStack(alignment: .leading, spacing: Theme.Space.sm) {
             Label("Achievement unlocked", systemImage: "trophy.fill")
-                .font(.system(size: 13, weight: .bold, design: .serif))
+                .textStyle(.sectionLabel)
                 .foregroundStyle(Theme.accent)
             ForEach(vm.newlyUnlocked) { a in
                 HStack(spacing: Theme.Space.md) {
-                    Image(systemName: a.icon).font(.system(size: 22)).foregroundStyle(Theme.accent)
+                    Image(systemName: a.icon).font(.system(size: Theme.Icon.lg)).foregroundStyle(Theme.accent)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(a.title).font(Theme.headline(16)).foregroundStyle(Theme.ink)
-                        Text(a.detail).font(Theme.body(12)).foregroundStyle(Theme.inkMuted)
+                        Text(a.title).textStyle(.subhead).foregroundStyle(Theme.ink)
+                        Text(a.detail).textStyle(.caption).foregroundStyle(Theme.inkMuted)
                     }
                     Spacer()
                 }

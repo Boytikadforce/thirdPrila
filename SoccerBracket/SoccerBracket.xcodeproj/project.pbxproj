@@ -6,6 +6,13 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		3E8508A82FD4266B009EF84E /* AppsFlyerLib in Frameworks */ = {isa = PBXBuildFile; productRef = 3E8508A72FD4266B009EF84E /* AppsFlyerLib */; };
+		3E8508AB2FD4268E009EF84E /* Adapty in Frameworks */ = {isa = PBXBuildFile; productRef = 3E8508AA2FD4268E009EF84E /* Adapty */; };
+		3E8508AD2FD4268E009EF84E /* AdaptyUI in Frameworks */ = {isa = PBXBuildFile; productRef = 3E8508AC2FD4268E009EF84E /* AdaptyUI */; };
+		3E8508B02FD426B9009EF84E /* OneSignalFramework in Frameworks */ = {isa = PBXBuildFile; productRef = 3E8508AF2FD426B9009EF84E /* OneSignalFramework */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		3EA506BE2FCF5C4700020AF3 /* SoccerBracket.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SoccerBracket.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +30,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3E8508B02FD426B9009EF84E /* OneSignalFramework in Frameworks */,
+				3E8508AD2FD4268E009EF84E /* AdaptyUI in Frameworks */,
+				3E8508A82FD4266B009EF84E /* AppsFlyerLib in Frameworks */,
+				3E8508AB2FD4268E009EF84E /* Adapty in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +76,10 @@
 			);
 			name = SoccerBracket;
 			packageProductDependencies = (
+				3E8508A72FD4266B009EF84E /* AppsFlyerLib */,
+				3E8508AA2FD4268E009EF84E /* Adapty */,
+				3E8508AC2FD4268E009EF84E /* AdaptyUI */,
+				3E8508AF2FD426B9009EF84E /* OneSignalFramework */,
 			);
 			productName = SoccerBracket;
 			productReference = 3EA506BE2FCF5C4700020AF3 /* SoccerBracket.app */;
@@ -97,6 +112,11 @@
 			);
 			mainGroup = 3EA506B52FCF5C4700020AF3;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				3E8508A62FD4266B009EF84E /* XCRemoteSwiftPackageReference "AppsFlyerFramework" */,
+				3E8508A92FD4268E009EF84E /* XCRemoteSwiftPackageReference "AdaptySDK-iOS" */,
+				3E8508AE2FD426B9009EF84E /* XCRemoteSwiftPackageReference "OneSignal-XCFramework" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 3EA506BF2FCF5C4700020AF3 /* Products */;
 			projectDirPath = "";
@@ -252,11 +272,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = SoccerBracket/SoccerBracket.entitlements;
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_NSUserTrackingUsageDescription = "Allow tracking so we can measure ad performance and show you more relevant ads. Your activity is never sold.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -268,7 +291,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "asd.SoccerBracket";
+				PRODUCT_BUNDLE_IDENTIFIER = asd.SoccerBracket;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -290,11 +313,14 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = SoccerBracket/SoccerBracket.entitlements;
 				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_NSUserTrackingUsageDescription = "Allow tracking so we can measure ad performance and show you more relevant ads. Your activity is never sold.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -306,7 +332,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "asd.SoccerBracket";
+				PRODUCT_BUNDLE_IDENTIFIER = asd.SoccerBracket;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -345,6 +371,56 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		3E8508A62FD4266B009EF84E /* XCRemoteSwiftPackageReference "AppsFlyerFramework" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/AppsFlyerSDK/AppsFlyerFramework";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 7.0.0;
+			};
+		};
+		3E8508A92FD4268E009EF84E /* XCRemoteSwiftPackageReference "AdaptySDK-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/adaptyteam/AdaptySDK-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.17.2;
+			};
+		};
+		3E8508AE2FD426B9009EF84E /* XCRemoteSwiftPackageReference "OneSignal-XCFramework" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/OneSignal/OneSignal-XCFramework";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.5.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		3E8508A72FD4266B009EF84E /* AppsFlyerLib */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3E8508A62FD4266B009EF84E /* XCRemoteSwiftPackageReference "AppsFlyerFramework" */;
+			productName = AppsFlyerLib;
+		};
+		3E8508AA2FD4268E009EF84E /* Adapty */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3E8508A92FD4268E009EF84E /* XCRemoteSwiftPackageReference "AdaptySDK-iOS" */;
+			productName = Adapty;
+		};
+		3E8508AC2FD4268E009EF84E /* AdaptyUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3E8508A92FD4268E009EF84E /* XCRemoteSwiftPackageReference "AdaptySDK-iOS" */;
+			productName = AdaptyUI;
+		};
+		3E8508AF2FD426B9009EF84E /* OneSignalFramework */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3E8508AE2FD426B9009EF84E /* XCRemoteSwiftPackageReference "OneSignal-XCFramework" */;
+			productName = OneSignalFramework;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 3EA506B62FCF5C4700020AF3 /* Project object */;
 }

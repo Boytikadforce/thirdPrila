@@ -23,15 +23,14 @@ struct BracketPicksView: View {
     private var tokenHeader: some View {
         VStack(spacing: Theme.Space.xs) {
             Text("Confidence tokens")
-                .font(.system(size: 13, weight: .black, design: .serif))
-                .tracking(1.5)
+                .textStyle(.kicker)
                 .foregroundStyle(Theme.ink)
             HStack(spacing: Theme.Space.md) {
                 tokenChip("×2", left: ScoringRules.doubleTokens - vm.doublesUsed)
                 tokenChip("×3", left: ScoringRules.tripleTokens - vm.triplesUsed)
             }
             Text("Tap the coin on a pick to boost it. Bold and right = big points.")
-                .font(Theme.body(12))
+                .textStyle(.caption)
                 .foregroundStyle(Theme.inkMuted)
         }
         .frame(maxWidth: .infinity)
@@ -42,14 +41,14 @@ struct BracketPicksView: View {
     private func tokenChip(_ label: String, left: Int) -> some View {
         HStack(spacing: 6) {
             Text(label)
-                .font(.system(size: 14, weight: .black, design: .rounded))
+                .textStyle(.numberS)
                 .foregroundStyle(.white)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
                 .background(label == "×3" ? Theme.error : Theme.accent)
                 .clipShape(Capsule())
             Text(String(localized: "\(left) left"))
-                .font(Theme.body(13))
+                .textStyle(.caption)
                 .foregroundStyle(Theme.inkMuted)
         }
     }
@@ -60,12 +59,11 @@ struct BracketPicksView: View {
         VStack(alignment: .leading, spacing: Theme.Space.sm) {
             HStack {
                 Text(round.displayName.uppercased())
-                    .font(.system(size: 13, weight: .black, design: .serif))
-                    .tracking(2)
+                    .textStyle(.kicker)
                     .foregroundStyle(Theme.accent)
                 Spacer()
                 Text(String(localized: "\(round.basePoints) pts per pick"))
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .textStyle(.pointsTag)
                     .foregroundStyle(Theme.inkMuted)
             }
             ForEach(MatchSlot.all(in: round), id: \.id) { slot in
@@ -88,11 +86,11 @@ struct BracketPicksView: View {
 
             if !vm.allBracketPicked {
                 Text("Pick a winner in every slot to lock in.")
-                    .font(Theme.body(12))
+                    .textStyle(.caption)
                     .foregroundStyle(Theme.inkMuted)
             } else {
                 Text("Picks freeze at kick-off. No edits after this.")
-                    .font(Theme.body(12))
+                    .textStyle(.caption)
                     .foregroundStyle(Theme.inkMuted)
             }
         }
@@ -108,11 +106,12 @@ struct MatchPickCell: View {
     var body: some View {
         let (top, bottom) = vm.contestants(of: slot)
         let pick = vm.prediction.bracketPicks[slot.id]
+        let favorite = self.favorite(top, bottom)
 
         HStack(spacing: Theme.Space.sm) {
             VStack(spacing: 4) {
-                teamButton(top, picked: pick != nil && pick == top)
-                teamButton(bottom, picked: pick != nil && pick == bottom)
+                teamButton(top, picked: pick != nil && pick == top, isFavorite: top != nil && top == favorite)
+                teamButton(bottom, picked: pick != nil && pick == bottom, isFavorite: bottom != nil && bottom == favorite)
             }
             confidenceCoin(enabled: pick != nil)
         }
@@ -120,8 +119,18 @@ struct MatchPickCell: View {
         .newsCard()
     }
 
+    /// The higher-rated contestant — a "favourite" decision hint.
+    private func favorite(_ top: TeamID?, _ bottom: TeamID?) -> TeamID? {
+        switch (top, bottom) {
+        case let (t?, b?): return vm.bank.rating(t) >= vm.bank.rating(b) ? t : b
+        case let (t?, nil): return t
+        case let (nil, b?): return b
+        default: return nil
+        }
+    }
+
     @ViewBuilder
-    private func teamButton(_ team: TeamID?, picked: Bool) -> some View {
+    private func teamButton(_ team: TeamID?, picked: Bool, isFavorite: Bool) -> some View {
         if let team {
             Button {
                 vm.pick(team: team, in: slot)
@@ -129,13 +138,20 @@ struct MatchPickCell: View {
                 HStack(spacing: Theme.Space.sm) {
                     Text(vm.bank.flag(team)).font(.system(size: 20))
                     Text(vm.bank.name(team))
-                        .font(.system(size: 15, weight: picked ? .bold : .regular, design: .serif))
+                        .textStyle(.callout)
+                        .fontWeight(picked ? .bold : .regular)
                         .foregroundStyle(picked ? .white : Theme.ink)
                         .lineLimit(1)
+                    if isFavorite {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 10))
+                            .foregroundStyle(picked ? Color.white.opacity(0.85) : Theme.highlightCell)
+                            .accessibilityLabel(Text("Favourite"))
+                    }
                     Spacer()
                     if picked {
                         Image(systemName: "checkmark")
-                            .font(.system(size: 12, weight: .black))
+                            .font(.system(size: Theme.Icon.sm, weight: .black))
                             .foregroundStyle(.white)
                     }
                 }
@@ -169,7 +185,7 @@ struct MatchPickCell: View {
             vm.cycleConfidence(for: slot)
         } label: {
             Text(multiplier == 1 ? "×1" : "×\(multiplier)")
-                .font(.system(size: 14, weight: .black, design: .rounded))
+                .textStyle(.numberS)
                 .foregroundStyle(multiplier == 1 ? Theme.inkMuted : .white)
                 .frame(width: 40, height: 40)
                 .background(coinColor(multiplier))

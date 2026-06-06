@@ -37,11 +37,10 @@ struct GameView: View {
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 0) {
                         Text(vm.isDaily ? "DAILY CHALLENGE" : "FREE PLAY")
-                            .font(.system(size: 12, weight: .black, design: .serif))
-                            .tracking(2)
+                            .textStyle(.kicker)
                             .foregroundStyle(Theme.ink)
                         Text(phaseTitle)
-                            .font(Theme.body(11))
+                            .textStyle(.caption2)
                             .foregroundStyle(Theme.inkMuted)
                     }
                 }
@@ -54,7 +53,7 @@ struct GameView: View {
                         }
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.system(size: Theme.Icon.sm, weight: .bold))
                             .foregroundStyle(Theme.ink)
                     }
                 }

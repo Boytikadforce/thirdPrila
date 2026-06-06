@@ -24,14 +24,14 @@ struct GroupPicksView: View {
     private var header: some View {
         VStack(spacing: Theme.Space.xs) {
             Text("Who gets out of the groups?")
-                .font(Theme.headline(20))
+                .textStyle(.headline)
                 .foregroundStyle(Theme.ink)
             Text("Tap teams in order: first tap = group winner, second = runner-up. Order shapes the bracket.")
-                .font(Theme.body(13))
+                .textStyle(.caption)
                 .foregroundStyle(Theme.inkMuted)
                 .multilineTextAlignment(.center)
             Text("\(pickedGroups)/\(vm.bank.groups.count) groups set")
-                .font(.system(size: 13, weight: .bold, design: .rounded))
+                .textStyle(.labelNum)
                 .foregroundStyle(pickedGroups == vm.bank.groups.count ? Theme.accent : Theme.inkMuted)
         }
         .padding(.top, Theme.Space.sm)
@@ -41,8 +41,7 @@ struct GroupPicksView: View {
         VStack(spacing: 0) {
             HStack {
                 Text(String(localized: "GROUP \(group)"))
-                    .font(.system(size: 13, weight: .black, design: .serif))
-                    .tracking(2)
+                    .textStyle(.kicker)
                     .foregroundStyle(Theme.accent)
                 Spacer()
                 if vm.picks(for: group).count == 2 {
@@ -68,12 +67,10 @@ struct GroupPicksView: View {
             HStack(spacing: Theme.Space.md) {
                 Text(team.flag).font(.system(size: 24))
                 Text(team.name)
-                    .font(Theme.body(16))
+                    .textStyle(.body)
                     .foregroundStyle(Theme.ink)
                 Spacer()
-                Text("\(team.rating)")
-                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(Theme.inkMuted)
+                StrengthPips(strength: vm.bank.strength(team.id))
                 positionBadge(position)
             }
             .padding(.horizontal, Theme.Space.md)
@@ -88,7 +85,7 @@ struct GroupPicksView: View {
     private func positionBadge(_ position: Int?) -> some View {
         if let position {
             Text(position == 0 ? "1st" : "2nd")
-                .font(.system(size: 12, weight: .black, design: .rounded))
+                .textStyle(.badge)
                 .foregroundStyle(.white)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)

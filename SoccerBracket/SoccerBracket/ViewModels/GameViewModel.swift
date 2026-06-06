@@ -30,7 +30,14 @@ final class GameViewModel: ObservableObject {
     @Published private(set) var punditLines: [String: String] = [:]
     @Published private(set) var loadingPundit: Set<String> = []
     @Published private(set) var championStory: String?
+    /// AI "front page" preview of the player's locked-in bracket.
+    @Published private(set) var bracketPreview: String?
+    /// AI post-game "editor's verdict" on the player's run.
+    @Published private(set) var editorVerdict: String?
     private var revealTask: Task<Void, Never>?
+
+    /// The player's chosen pundit voice (read live so changes apply next run).
+    private var persona: PunditPersona { AppSettings.shared.punditPersona }
 
     init(isDaily: Bool,
          seed: UInt64? = nil,
@@ -168,6 +175,7 @@ final class GameViewModel: ObservableObject {
 
         phase = .reveal
         Feedback.success()
+        fetchBracketPreview()
         startReveal()
     }
 
@@ -241,9 +249,9 @@ final class GameViewModel: ObservableObject {
             guard let self else { return }
             let line: String
             do {
-                line = try await self.llm.punditLine(facts: facts)
+                line = try await self.llm.punditLine(facts: facts, persona: self.persona)
             } catch {
-                line = (try? await StubLLMClient().punditLine(facts: facts)) ?? ""
+                line = (try? await StubLLMClient().punditLine(facts: facts, persona: self.persona)) ?? ""
             }
             self.punditLines[match.slotID] = line
             self.loadingPundit.remove(match.slotID)
@@ -273,6 +281,7 @@ final class GameViewModel: ObservableObject {
     private func finishReveal() {
         revealTask?.cancel()
         fetchChampionStory()
+        fetchEditorVerdict()
         // Brief pause on the final card before the summary.
         Task { [weak self] in
             try? await Task.sleep(nanoseconds: 1_200_000_000)
@@ -296,13 +305,59 @@ final class GameViewModel: ObservableObject {
             do {
                 story = try await self.llm.championPath(champion: champion,
                                                         route: route,
-                                                        playerCalledIt: calledIt)
+                                                        playerCalledIt: calledIt,
+                                                        persona: self.persona)
             } catch {
                 story = (try? await StubLLMClient().championPath(champion: champion,
                                                                  route: route,
-                                                                 playerCalledIt: calledIt)) ?? ""
+                                                                 playerCalledIt: calledIt,
+                                                                 persona: self.persona)) ?? ""
             }
             self.championStory = story
+        }
+    }
+
+    // MARK: - Front-page preview & editor's verdict
+
+    /// AI column reacting to the player's locked-in bracket (shown during reveal).
+    func fetchBracketPreview() {
+        guard bracketPreview == nil, let championID = prediction.champion else { return }
+        let finalists = prediction.advancers(from: .semi)
+            .sorted { bank.rating($0) > bank.rating($1) }
+            .map { bank.flagName($0) }
+        let darkHorse = prediction.advancers(from: .quarter)
+            .filter { $0 != championID }
+            .min { bank.rating($0) < bank.rating($1) }
+            .map { bank.flagName($0) }
+        let facts = BracketFacts(champion: bank.flagName(championID),
+                                 finalists: finalists,
+                                 darkHorse: darkHorse,
+                                 doubleTokens: doublesUsed,
+                                 tripleTokens: triplesUsed)
+        Task { [weak self] in
+            guard let self else { return }
+            let text: String
+            do { text = try await self.llm.bracketPreview(facts: facts, persona: self.persona) }
+            catch { text = (try? await StubLLMClient().bracketPreview(facts: facts, persona: self.persona)) ?? "" }
+            self.bracketPreview = text
+        }
+    }
+
+    /// AI verdict on the finished run (shown on the result screen).
+    func fetchEditorVerdict() {
+        guard editorVerdict == nil, let breakdown, let result else { return }
+        let facts = VerdictFacts(total: breakdown.total,
+                                 championCalled: breakdown.championCorrect,
+                                 actualChampion: bank.flagName(result.champion),
+                                 upsetsHit: breakdown.upsetsHit,
+                                 correctKnockoutPicks: breakdown.pickScores.filter(\.correct).count,
+                                 totalKnockoutPicks: breakdown.pickScores.count)
+        Task { [weak self] in
+            guard let self else { return }
+            let text: String
+            do { text = try await self.llm.editorVerdict(facts: facts, persona: self.persona) }
+            catch { text = (try? await StubLLMClient().editorVerdict(facts: facts, persona: self.persona)) ?? "" }
+            self.editorVerdict = text
         }
     }
 

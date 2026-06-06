@@ -41,6 +41,10 @@ struct SettingsView: View {
                               isOn: $settings.reduceMotion)
                 }
 
+                section(title: String(localized: "Commentator")) {
+                    personaRow
+                }
+
                 section(title: String(localized: "Data")) {
                     Button {
                         showShareApp = true
@@ -77,8 +81,7 @@ struct SettingsView: View {
     private func section<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: Theme.Space.sm) {
             Text(title.uppercased())
-                .font(.system(size: 12, weight: .bold, design: .serif))
-                .tracking(1.5)
+                .textStyle(.overline)
                 .foregroundStyle(Theme.inkMuted)
             VStack(spacing: 0) { content() }
                 .newsCard()
@@ -93,13 +96,13 @@ struct SettingsView: View {
     private func toggleRow(_ title: String, subtitle: String?, icon: String, isOn: Binding<Bool>) -> some View {
         HStack(spacing: Theme.Space.md) {
             Image(systemName: icon)
-                .font(.system(size: 18))
+                .font(.system(size: Theme.Icon.md))
                 .foregroundStyle(Theme.accent)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(Theme.body(16)).foregroundStyle(Theme.ink)
+                Text(title).textStyle(.body).foregroundStyle(Theme.ink)
                 if let subtitle {
-                    Text(subtitle).font(Theme.body(12)).foregroundStyle(Theme.inkMuted)
+                    Text(subtitle).textStyle(.caption).foregroundStyle(Theme.inkMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -109,16 +112,48 @@ struct SettingsView: View {
         .padding(Theme.Space.md)
     }
 
+    private var personaRow: some View {
+        HStack(spacing: Theme.Space.md) {
+            Image(systemName: settings.punditPersona.icon)
+                .font(.system(size: Theme.Icon.md))
+                .foregroundStyle(Theme.accent)
+                .frame(width: 28)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Pundit voice").textStyle(.body).foregroundStyle(Theme.ink)
+                Text("The AI commentator's personality")
+                    .textStyle(.caption).foregroundStyle(Theme.inkMuted)
+            }
+            Spacer()
+            Menu {
+                Picker(selection: $settings.punditPersona) {
+                    ForEach(PunditPersona.allCases) { persona in
+                        Label(persona.displayName, systemImage: persona.icon).tag(persona)
+                    }
+                } label: { EmptyView() }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(settings.punditPersona.displayName)
+                        .textStyle(.labelNum)
+                        .foregroundStyle(Theme.accent)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(Theme.inkMuted)
+                }
+            }
+        }
+        .padding(Theme.Space.md)
+    }
+
     private func actionRow(_ title: String, icon: String, tint: Color) -> some View {
         HStack(spacing: Theme.Space.md) {
             Image(systemName: icon)
-                .font(.system(size: 18))
+                .font(.system(size: Theme.Icon.md))
                 .foregroundStyle(tint)
                 .frame(width: 28)
-            Text(title).font(Theme.body(16)).foregroundStyle(tint)
+            Text(title).textStyle(.body).foregroundStyle(tint)
             Spacer()
             Image(systemName: "chevron.right")
-                .font(.system(size: 13, weight: .bold))
+                .font(.system(size: Theme.Icon.sm, weight: .bold))
                 .foregroundStyle(Theme.inkMuted.opacity(0.6))
         }
         .padding(Theme.Space.md)
@@ -128,17 +163,16 @@ struct SettingsView: View {
     private var aboutFooter: some View {
         VStack(spacing: Theme.Space.xs) {
             Text("THE BRACKET TIMES")
-                .font(.system(size: 11, weight: .bold, design: .serif))
-                .tracking(2)
+                .textStyle(.overline)
                 .foregroundStyle(Theme.inkMuted)
             Text("Soccer Predictor: Bracket")
-                .font(Theme.headline(16))
+                .textStyle(.subhead)
                 .foregroundStyle(Theme.ink)
             Text("Version \(appVersion)")
-                .font(Theme.body(12))
+                .textStyle(.caption)
                 .foregroundStyle(Theme.inkMuted)
             Text("Outcomes are decided by a deterministic engine on your device; the AI pundit only adds commentary. An independent game — not affiliated with any federation, league or club.")
-                .font(Theme.body(12))
+                .textStyle(.caption)
                 .foregroundStyle(Theme.inkMuted)
                 .multilineTextAlignment(.center)
         }
